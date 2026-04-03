@@ -247,7 +247,7 @@ async function sendMessage() {
 
     const books = getBooksByKeywords(searchTerms.length > 0 ? searchTerms : ['fiction'], 8);
     appendMessage('bookseller', pick(LINES.found));
-    renderBooks(books, 'chatRecommendations', "Margaret's Picks for You");
+    renderBooks(books, 'chatRecommendations', "Maya's Picks for You");
   }
 
   setChatInputDisabled(false);
