@@ -37,18 +37,25 @@ def get_collection():
     return _collection
 
 
-def semantic_search(query: str, n: int = 8, where: dict = None) -> list[dict]:
+def semantic_search(query: str, n: int = 8, where: dict = None, threshold: float = 0.7) -> list[dict]:
     """
     Run a semantic similarity search and return book dicts.
-    Optionally filter by metadata with a Chroma `where` clause.
+    Results with cosine distance above `threshold` are filtered out —
+    i.e. only books genuinely similar to the query are returned.
+    Returns an empty list if nothing is close enough.
     """
     col = get_collection()
-    kwargs = dict(query_texts=[query], n_results=min(n, col.count()))
+    kwargs = dict(
+        query_texts=[query],
+        n_results=min(n, col.count()),
+        include=["metadatas", "distances"],
+    )
     if where:
         kwargs["where"] = where
     results = col.query(**kwargs)
 
     books = []
-    for meta in results["metadatas"][0]:
-        books.append(meta)
+    for meta, dist in zip(results["metadatas"][0], results["distances"][0]):
+        if dist <= threshold:
+            books.append(meta)
     return books

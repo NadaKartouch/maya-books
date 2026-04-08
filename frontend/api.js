@@ -171,24 +171,75 @@ function renderBooks(books, containerId, title = 'Recommendations') {
 }
 
 function bookCardHTML(book) {
-  const rating = book.average_rating ? `⭐ ${parseFloat(book.average_rating).toFixed(1)}` : '';
-  const genre  = book.categories ? book.categories.split(/[,;|]/)[0].trim() : '';
-  const sub    = book.subGenre   ? book.subGenre.split(/[,;|]/)[0].trim()   : '';
-  const desc   = book.description ? book.description.substring(0, 120) + '…' : '';
-  const cover  = book.thumbnail
+  const rating   = book.average_rating ? `⭐ ${parseFloat(book.average_rating).toFixed(1)}` : '';
+  const genre    = book.categories ? book.categories.split(/[,;|]/)[0].trim() : '';
+  const sub      = book.subGenre   ? book.subGenre.split(/[,;|]/)[0].trim()   : '';
+  const descFull = book.description || '';
+  const descShort = descFull.length > 120 ? descFull.substring(0, 120) + '…' : descFull;
+  const cover    = book.thumbnail
     ? `<img class="book-cover" src="${escHtml(book.thumbnail)}" alt="${escHtml(book.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" loading="lazy" /><div class="book-cover-placeholder" style="display:none">📚</div>`
     : `<div class="book-cover-placeholder">📚</div>`;
+
+  // Encode full description safely for inline data attribute
+  const descAttr = escHtml(descFull);
+
   return `
-    <div class="book-card">
+    <div class="book-card" onclick="toggleBookExpand(this)" data-desc="${descAttr}">
       ${cover}
       <div class="book-info">
         <div class="book-title">${escHtml(book.title)}</div>
         <div class="book-author">${escHtml(book.authors)}</div>
         ${genre ? `<span class="book-genre">${escHtml(genre)}${sub ? ' · ' + escHtml(sub) : ''}</span>` : ''}
         ${rating ? `<div class="book-rating">${rating}</div>` : ''}
-        ${desc   ? `<div class="book-desc">${escHtml(desc)}</div>` : ''}
+        <div class="book-desc book-desc-short">${escHtml(descShort)}</div>
+        <div class="book-desc book-desc-full" style="display:none">${escHtml(descFull)}</div>
+        <button class="tts-btn" title="Listen to description" onclick="event.stopPropagation(); speakDescription(this)" style="display:none">
+          🎙️
+        </button>
       </div>
     </div>`;
+}
+
+function toggleBookExpand(card) {
+  const isExpanded = card.classList.contains('expanded');
+  // Collapse any other expanded card first
+  document.querySelectorAll('.book-card.expanded').forEach(c => collapseCard(c));
+  if (!isExpanded) expandCard(card);
+}
+
+function expandCard(card) {
+  card.classList.add('expanded');
+  card.querySelector('.book-desc-short').style.display = 'none';
+  card.querySelector('.book-desc-full').style.display  = 'block';
+  card.querySelector('.tts-btn').style.display         = 'inline-flex';
+}
+
+function collapseCard(card) {
+  card.classList.remove('expanded');
+  card.querySelector('.book-desc-short').style.display = 'block';
+  card.querySelector('.book-desc-full').style.display  = 'none';
+  card.querySelector('.tts-btn').style.display         = 'none';
+  // Stop any ongoing speech
+  window.speechSynthesis && window.speechSynthesis.cancel();
+}
+
+function speakDescription(btn) {
+  const desc = btn.closest('.book-card').dataset.desc;
+  if (!desc || !window.speechSynthesis) return;
+
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    btn.textContent = '🎙️';
+    return;
+  }
+
+  const utter = new SpeechSynthesisUtterance(desc);
+  utter.rate  = 0.95;
+  utter.pitch = 1;
+  utter.onstart = () => { btn.textContent = '⏹️'; };
+  utter.onend   = () => { btn.textContent = '🎙️'; };
+  utter.onerror = () => { btn.textContent = '🎙️'; };
+  window.speechSynthesis.speak(utter);
 }
 
 function escHtml(str) {

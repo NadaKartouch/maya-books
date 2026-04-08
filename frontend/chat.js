@@ -9,37 +9,40 @@ let chatState = {};
 const CHAT_API = 'http://localhost:8000/chat/message';
 
 function resetState() {
-  chatState = { history: [] };
+  chatState = { history: [], lastRecommended: false };
 }
 
 // ── Greeting lines (still shown locally before the agent takes over) ──────────
 const GREETINGS = [
   "Ah, welcome! Pull up a chair. What kind of story are you in the mood for today?",
   "Hello there! I was just shelving some wonderful new arrivals. What brings you in today?",
-  "Good to see you! Are you looking for something specific, or shall we explore together?",
+  "Good to see you! I'm Maya — are you looking for something specific, or shall we explore together?",
 ];
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 // ── Core: call the agentic backend ────────────────────────────────────────────
-async function getReply(userText) {
+async function getReply(userText, lastRecommended) {
   const res = await fetch(CHAT_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       history: chatState.history,
       message: userText,
+      last_recommended: lastRecommended,
     }),
   });
 
   if (!res.ok) throw new Error(`Backend error: ${res.status}`);
   const data = await res.json();
 
-  // Append to local history for context on next turn
-  chatState.history.push({ role: 'user',       text: userText    });
-  chatState.history.push({ role: 'bookseller', text: data.reply  });
+  chatState.history.push({ role: 'user',       text: userText   });
+  chatState.history.push({ role: 'bookseller', text: data.reply });
+  // Only flip lastRecommended to true when books are shown.
+  // Keep it true until the NEXT user message is sent (handled in sendMessage).
+  if (data.should_recommend) chatState.lastRecommended = true;
 
-  return data; // { reply, books, should_recommend }
+  return data;
 }
 
 // ── DOM helpers ───────────────────────────────────────────────────────────────
@@ -78,6 +81,10 @@ async function sendMessage() {
   appendMessage('user', text);
   setChatInputDisabled(true);
 
+  // Consume the lastRecommended flag — it was set by the previous turn
+  const wasRecommended = chatState.lastRecommended;
+  chatState.lastRecommended = false;
+
   const recArea = document.getElementById('chatRecommendations');
 
   try {
@@ -85,7 +92,7 @@ async function sendMessage() {
     appendMessage('bookseller', 'Let me have a think...');
     const lastMsg = document.querySelector('#chatMessages .msg.bookseller:last-child .msg-bubble');
 
-    const data = await getReply(text);
+    const data = await getReply(text, wasRecommended);
 
     // Replace the thinking bubble with the real reply
     if (lastMsg) lastMsg.textContent = data.reply;

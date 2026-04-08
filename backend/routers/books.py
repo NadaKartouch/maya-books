@@ -32,14 +32,14 @@ def by_category(name: str, limit: int = 12):
 @router.get("/similar")
 def similar(titles: str = Query(...), limit: int = 8):
     """Return books similar to a comma-separated list of seed titles."""
-    query = f"books similar to {titles}"
-    return semantic_search(query, n=limit)
+    return semantic_search(titles, n=limit)
 
 
 @router.get("/recommend")
-def recommend(keywords: str = Query(...), limit: int = 8):
+def recommend(keywords: str = Query(None), query: str = Query(None), limit: int = 8):
     """
-    Semantic recommendation from keywords/mood/genre.
-    Used by the chat agent as a tool.
+    Semantic recommendation. Accepts ?query= (natural language) or
+    ?keywords= (legacy) for backwards compatibility.
     """
-    return semantic_search(keywords, n=limit)
+    q = query or keywords or ""
+    return semantic_search(q, n=limit)
