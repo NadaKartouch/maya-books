@@ -236,6 +236,27 @@ function speakDescription(btn) {
   const utter = new SpeechSynthesisUtterance(desc);
   utter.rate  = 0.95;
   utter.pitch = 1;
+
+  // Pick the best available British female voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = [
+    'Google UK English Female',
+    'Microsoft Libby Online (Natural) - English (United Kingdom)',
+    'Microsoft Mia Online (Natural) - English (United Kingdom)',
+    'Microsoft Sonia Online (Natural) - English (United Kingdom)',
+  ];
+  let voice = null;
+  for (const name of preferred) {
+    voice = voices.find(v => v.name === name);
+    if (voice) break;
+  }
+  // Fallback: any en-GB female voice
+  if (!voice) voice = voices.find(v => v.lang === 'en-GB' && /female/i.test(v.name));
+  // Fallback: any en-GB voice
+  if (!voice) voice = voices.find(v => v.lang === 'en-GB');
+
+  if (voice) utter.voice = voice;
+
   utter.onstart = () => { btn.textContent = '⏹️'; };
   utter.onend   = () => { btn.textContent = '🎙️'; };
   utter.onerror = () => { btn.textContent = '🎙️'; };
