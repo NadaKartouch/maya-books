@@ -17,9 +17,9 @@ OLLAMA_MODEL = "llama3.2"
 # for zero benefit. These are warm, varied, and instant.
 
 CATEGORY_QUESTIONS = [
-    "What kind of books do you usually enjoy? Fiction, mystery, fantasy, romance, history, sci-fi...?",
-    "Great! What genre are you in the mood for — fiction, thriller, romance, fantasy, biography?",
-    "What's your go-to genre? Fiction, mystery, sci-fi, history, self-help, something else?",
+    "What kind of books do you usually enjoy? Fiction, mystery, fantasy, romance, history, politics, sci-fi...?",
+    "Great! What genre are you in the mood for — fiction, thriller, romance, fantasy, politics, biography?",
+    "What's your go-to genre? Fiction, mystery, sci-fi, history, politics, self-help, something else?",
 ]
 LENGTH_QUESTIONS = [
     "Are you after a quick weekend read, or something longer you can really sink into?",
@@ -50,6 +50,7 @@ CATEGORY_KEYWORDS = {
     "Fiction":         ["fiction", "novel", "literary"],
     "History":         ["history", "historical", "war", "ancient", "medieval"],
     "Science":         ["science", "biology", "physics", "chemistry", "nature", "scientific"],
+    "Politics":        ["politics", "political", "government", "democracy", "policy", "election", "diplomacy", "geopolitics"],
     "Fantasy":         ["fantasy", "magic", "wizard", "dragon", "mythical", "fairy", "enchanted"],
     "Mystery":         ["mystery", "detective", "crime", "thriller", "whodunit", "noir", "suspense"],
     "Romance":         ["romance", "romantic", "love story"],
@@ -181,6 +182,7 @@ def _build_query(state: dict) -> str:
     # Keep it concise — too many words dilute the vibe signal.
     CATEGORY_EXPAND = {
         "History":         "history historical past civilizations",
+        "Politics":        "politics political government democracy policy power leadership",
         "Fiction":         "fiction novel story narrative",
         "Science Fiction": "science fiction future technology space",
         "Fantasy":         "fantasy magic adventure mythical worlds",
