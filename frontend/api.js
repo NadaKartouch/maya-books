@@ -187,7 +187,12 @@ function bookCardHTML(book) {
     <div class="book-card" onclick="toggleBookExpand(this)" data-desc="${descAttr}">
       ${cover}
       <div class="book-info">
-        <div class="book-title">${escHtml(book.title)}</div>
+        <div class="book-title">
+          ${escHtml(book.title)}
+          <label style="float:right; font-size:12px; font-weight:normal; cursor:pointer;" onclick="event.stopPropagation()">
+            <input type="checkbox" class="compare-checkbox" onchange="window.toggleCompare && window.toggleCompare(this, '${escHtml(book.title).replace(/'/g, "\\'")}')" /> Compare
+          </label>
+        </div>
         <div class="book-author">${escHtml(book.authors)}</div>
         ${genre ? `<span class="book-genre">${escHtml(genre)}${sub ? ' · ' + escHtml(sub) : ''}</span>` : ''}
         ${rating ? `<div class="book-rating">${rating}</div>` : ''}
