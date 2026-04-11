@@ -35,10 +35,15 @@ const CATEGORY_MAP = {
   'Classics':        r => /classic/i.test(r.categories + ' ' + r.subGenre),
   'Biography':       r => /biograph|memoir|autobiography/i.test(r.categories + ' ' + r.subGenre),
   'History':         r => /histor/i.test(r.categories + ' ' + r.subGenre),
-  'Self-Help':       r => /self.help|personal.develop|motivat/i.test(r.categories + ' ' + r.subGenre),
+  'Self-Help':       r => /self.help|personal.develop|motivat|spirit/i.test(r.categories + ' ' + r.subGenre),
   'Horror':          r => /horror|ghost|supernatural/i.test(r.categories + ' ' + r.subGenre),
   'Adventure':       r => /adventure|action/i.test(r.categories + ' ' + r.subGenre),
   'Poetry':          r => /poet/i.test(r.categories + ' ' + r.subGenre),
+  'Computers':       r => /computer|program|software|tech|data/i.test(r.categories + ' ' + r.subGenre),
+  'Business':        r => /business|econom|finance|money|management/i.test(r.categories + ' ' + r.subGenre),
+  'Cooking':         r => /cook|food|recipe|culinary/i.test(r.categories + ' ' + r.subGenre),
+  'Art':             r => /art|design|paint|photo/i.test(r.categories + ' ' + r.subGenre),
+  'Philosophy':      r => /philosophy|ethics|logic/i.test(r.categories + ' ' + r.subGenre),
 };
 
 // ── Load & parse ──────────────────────────────────────────────────────────────

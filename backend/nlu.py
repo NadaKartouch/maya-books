@@ -33,11 +33,16 @@ CATEGORY_KEYWORDS = {
     "Mystery":         ["mystery", "detective", "crime", "thriller", "whodunit", "noir", "suspense"],
     "Romance":         ["romance", "romantic", "love story"],
     "Biography":       ["biography", "memoir", "autobiography", "true story"],
-    "Self-Help":       ["self-help", "self help", "motivation", "productivity", "mindset"],
+    "Self-Help":       ["self-help", "self help", "motivation", "productivity", "mindset", "spirituality"],
     "Horror":          ["horror", "scary", "ghost", "supernatural", "creepy"],
     "Adventure":       ["adventure", "action", "quest", "survival"],
     "Poetry":          ["poetry", "poems", "verse"],
     "Classics":        ["classic", "classics", "timeless", "vintage"],
+    "Computers":       ["computers", "programming", "software", "tech", "data", "internet", "coding"],
+    "Business":        ["business", "economics", "finance", "money", "marketing", "management"],
+    "Cooking":         ["cooking", "food", "recipe", "chef", "cookbook", "culinary"],
+    "Art":             ["art", "design", "painting", "artist", "photography", "drawing"],
+    "Philosophy":      ["philosophy", "philosophical", "ethics", "logic", "wisdom"],
 }
 
 LENGTH_KEYWORDS = {
@@ -171,6 +176,11 @@ def build_query(category: str, vibe: str) -> str:
         "Adventure":       "adventure action quest journey survival",
         "Poetry":          "poetry poems verse lyrical",
         "Classics":        "classic literature timeless great books",
+        "Computers":       "computers technology software programming internet",
+        "Business":        "business economics finance money management",
+        "Cooking":         "cooking food recipes culinary baking",
+        "Art":             "art design creative painting artist",
+        "Philosophy":      "philosophy ethics logic wisdom thought",
     }
     category_phrase = CATEGORY_EXPAND.get(category, category) if category else ""
 
