@@ -4,20 +4,14 @@ import random
 from typing import Annotated, TypedDict, List
 from langchain_core.messages import BaseMessage, AnyMessage, SystemMessage, AIMessage, HumanMessage
 from langgraph.graph import StateGraph, START, END
-from langchain_ollama import ChatOllama
-
 from vectorstore import semantic_search
 import nlu
-
-llm = ChatOllama(model="llama3.2", base_url="http://localhost:11434", temperature=0.3)
 
 class AgentState(TypedDict):
     messages: Annotated[List[AnyMessage], operator.add]
     books: List[dict]
     reply: str
     should_recommend: bool
-
-bookseller_llm = llm
 
 async def bookseller_node(state: AgentState):
     history_list = []
@@ -39,6 +33,7 @@ async def bookseller_node(state: AgentState):
     vibe = extracted["vibe"]
     
     return {"messages": [AIMessage(content=f"[SEARCH] {cat} | {length} | {vibe}")]}
+
 
 async def librarian_node(state: AgentState):
     print(f"\\n[LangGraph] 🔍 Librarian Node executing search criteria...")

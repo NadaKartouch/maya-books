@@ -45,7 +45,6 @@ async def chat_message(req: ChatRequest):
     print(f"{'='*40}")
 
     try:
-        print("⏳ Invoking LangGraph local LLM (llama3.2)...")
         result = await asyncio.wait_for(
             graph.ainvoke({"messages": graph_messages, "books": []}), 
             timeout=40.0
@@ -61,7 +60,7 @@ async def chat_message(req: ChatRequest):
         books = result.get("books", [])
         should_recommend = result.get("should_recommend", False)
         
-        print(f"✅ LLM Processing Complete! Reply length: {len(reply)} chars. Books ready: {len(books)}.")
+        print(f"✅ Graph complete. Reply length: {len(reply)} chars. Books ready: {len(books)}.")
         return ChatResponse(
             reply=reply, 
             books=books, 
