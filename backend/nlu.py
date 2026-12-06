@@ -1,4 +1,5 @@
 import random
+import re
 
 CATEGORY_QUESTIONS = [
     "What kind of books do you usually enjoy? Fiction, mystery, fantasy, romance, history, politics, sci-fi...?",
@@ -103,6 +104,18 @@ FOUND_LINE_MARKERS = [
     "here are my picks",
 ]
 
+def _has_word(text: str, keyword: str) -> bool:
+    """True if `keyword` appears in `text` as a whole word (or phrase).
+
+    Plain substring checks caused false positives, e.g. "art" matching inside
+    "start" or "party", and "any" matching inside "company". A trailing
+    "s"/"es" is allowed so plurals ("novels", "robots") still match.
+    `text` must already be lower-cased.
+    """
+    pattern = r"(?<![a-z0-9])" + re.escape(keyword) + r"(?:s|es)?(?![a-z0-9])"
+    return re.search(pattern, text) is not None
+
+
 def _find_session_start(history: list) -> int:
     for i in range(len(history) - 1, -1, -1):
         m = history[i]
@@ -114,7 +127,7 @@ def _find_session_start(history: list) -> int:
 
 def extract_state(history: list, new_message: str) -> dict:
     lower_msg = new_message.lower()
-    explicit_reset = any(t in lower_msg for t in NEW_SEARCH_TRIGGERS)
+    explicit_reset = any(_has_word(lower_msg, t) for t in NEW_SEARCH_TRIGGERS)
 
     if explicit_reset:
         relevant_text = new_message
@@ -129,19 +142,19 @@ def extract_state(history: list, new_message: str) -> dict:
 
     category = None
     for cat, keywords in sorted(CATEGORY_KEYWORDS.items(), key=lambda x: -max(len(k) for k in x[1])):
-        if any(kw in lower for kw in keywords):
+        if any(_has_word(lower, kw) for kw in keywords):
             category = cat
             break
 
     length = None
     for val, keywords in LENGTH_KEYWORDS.items():
-        if any(kw in lower for kw in keywords):
+        if any(_has_word(lower, kw) for kw in keywords):
             length = val
             break
 
     vibe = None
     for kw in VIBE_KEYWORDS:
-        if kw in lower:
+        if _has_word(lower, kw):
             # Re-map standard dismissal terms to 'any'
             if kw in ["don't mind", "do not mind", "doesn't matter", "does not matter", "anything", "surprise me"]:
                 vibe = "any"
